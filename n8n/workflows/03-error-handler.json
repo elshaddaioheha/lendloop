@@ -1,0 +1,53 @@
+{
+  "id": "lendloopErrors01",
+  "name": "LendLoop: error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "41b831e8-102b-40bf-9ff3-e13322374112",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Every failed LendLoop run lands here, so failures are never silent.\n// Swap the log line for Slack/Discord/email with an n8n credential in production.\nconst e = $input.first().json;\nconst summary = {\n  workflow: e.workflow?.name,\n  failedNode: e.execution?.lastNodeExecuted,\n  message: e.execution?.error?.message ?? e.trigger?.error?.message,\n  executionUrl: e.execution?.url,\n  at: new Date().toISOString(),\n};\nconsole.error('[lendloop] automation failure', JSON.stringify(summary));\nreturn [{ json: summary }];\n"
+      },
+      "id": "5621a1c8-2d71-4bd2-b75f-cd92eb14defa",
+      "name": "Alert (mock)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Alert (mock)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all"
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
